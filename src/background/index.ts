@@ -1,5 +1,5 @@
 import { TimeTrackerClient } from '../api/client'
-import { formatBadge, elapsedSince } from '../shared/format'
+import { formatBadge, elapsedSince, retryDelayMinutes } from '../shared/format'
 import { loadCredentials } from '../shared/storage'
 
 /**
@@ -8,6 +8,12 @@ import { loadCredentials } from '../shared/storage'
  */
 const ALARM = 'refresh-badge'
 const RUNNING_KEY = 'runningCache'
+const BACKOFF_KEY = 'pollBackoff'
+
+interface Backoff {
+  failures: number
+  nextAttempt: number
+}
 
 interface RunningCache {
   start: number
@@ -34,7 +40,20 @@ async function render(cache: RunningCache | null, error = false): Promise<void> 
   await chrome.action.setTitle({ title: `Running: ${cache.name || 'no description'}` })
 }
 
-async function refresh(): Promise<void> {
+/** Polls unless backing off after failures; user actions (force) always poll. */
+async function refresh(force = false): Promise<void> {
+  if (!force) {
+    const backoff = (await chrome.storage.local.get(BACKOFF_KEY))[BACKOFF_KEY] as Backoff | undefined
+    if (backoff && Date.now() < backoff.nextAttempt) {
+      const stored = (await chrome.storage.local.get(RUNNING_KEY))[RUNNING_KEY] as RunningCache | null | undefined
+      await render(stored ?? null, !stored)
+      return
+    }
+  }
+  await poll()
+}
+
+async function poll(): Promise<void> {
   const credentials = await loadCredentials()
   if (!credentials) {
     await chrome.storage.local.remove(RUNNING_KEY)
@@ -49,9 +68,13 @@ async function refresh(): Promise<void> {
       ? { start: running.start, name: running.name, clockOffset: data.now ? data.now - Math.floor(Date.now() / 1000) : 0 }
       : null
     await chrome.storage.local.set({ [RUNNING_KEY]: cache })
+    await chrome.storage.local.remove(BACKOFF_KEY)
     await render(cache)
   } catch (e) {
     console.warn('TimeTracker refresh failed', e)
+    const prev = (await chrome.storage.local.get(BACKOFF_KEY))[BACKOFF_KEY] as Backoff | undefined
+    const failures = (prev?.failures ?? 0) + 1
+    await chrome.storage.local.set({ [BACKOFF_KEY]: { failures, nextAttempt: Date.now() + retryDelayMinutes(failures) * 60_000 } })
     const stored = (await chrome.storage.local.get(RUNNING_KEY))[RUNNING_KEY] as RunningCache | null | undefined
     await render(stored ?? null, !stored)
   }
@@ -78,10 +101,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM) void refresh()
 })
 chrome.runtime.onMessage.addListener((msg: { type?: string }) => {
-  if (msg?.type === 'refresh') void refresh()
+  if (msg?.type === 'refresh') void refresh(true)
 })
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && 'credentials' in changes) void refresh()
+  if (area === 'local' && 'credentials' in changes) void refresh(true)
 })
 
 ensureAlarm()

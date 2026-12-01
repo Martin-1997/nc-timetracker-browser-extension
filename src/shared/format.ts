@@ -2,12 +2,17 @@
 export function normalizeServerUrl(input: string): string {
   let s = input.trim()
   if (!s) throw new Error('Please enter your Nextcloud address')
-  if (!/^https?:\/\//i.test(s)) s = 'https://' + s
+  const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(s)
+  if (scheme && !/^https?$/i.test(scheme[1])) throw new Error('Only HTTPS addresses are supported')
+  if (!scheme) s = 'https://' + s
   let url: URL
   try {
     url = new URL(s)
   } catch {
     throw new Error('This is not a valid address')
+  }
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLoopback(url.hostname))) {
+    throw new Error('Only HTTPS addresses are supported – your app password must not travel unencrypted (http is only allowed for localhost)')
   }
   let path = url.pathname
   const idx = path.search(/\/(index\.php|apps|login|ocs|remote\.php)(\/|$)/)
@@ -16,7 +21,15 @@ export function normalizeServerUrl(input: string): string {
   return `${url.protocol}//${url.host}${path}`
 }
 
-/** Match pattern for host permissions, e.g. "https://cloud.example.com/*" */
+export function isLoopback(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]'
+}
+
+/**
+ * Match pattern for host permissions, e.g. "https://cloud.example.com/*".
+ * The port is deliberately left out: a pattern without a port matches all
+ * ports in Chrome and Firefox, while ports in patterns are not portable.
+ */
 export function originPattern(server: string): string {
   const url = new URL(server)
   return `${url.protocol}//${url.hostname}/*`
@@ -91,4 +104,10 @@ export function contrastColor(hex: string | null | undefined): string {
 /** Seconds elapsed since a unix timestamp, using a server/client clock offset. */
 export function elapsedSince(startUnix: number, nowMs: number = Date.now(), clockOffsetSec = 0): number {
   return Math.max(0, Math.floor(nowMs / 1000) + clockOffsetSec - startUnix)
+}
+
+/** Backoff after consecutive failures: 1, 2, 4, 8, 16, 30, 30… minutes. */
+export function retryDelayMinutes(failures: number): number {
+  if (failures <= 0) return 0
+  return Math.min(30, 2 ** (failures - 1))
 }

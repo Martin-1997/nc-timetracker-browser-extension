@@ -61,6 +61,11 @@ function connect() {
       const credentials = await pollLoginFlow(flow, { signal: abort.signal })
       // the server may report a different canonical address than the one entered
       let finalServer = credentials.server
+      try {
+        normalizeServerUrl(finalServer)
+      } catch {
+        finalServer = server
+      }
       if (new URL(finalServer).origin !== new URL(server).origin) {
         const ok = await chrome.permissions.contains({ origins: [originPattern(finalServer)] })
         if (!ok) finalServer = server
@@ -98,6 +103,7 @@ onUnmounted(cancel)
     <template v-if="client">
       <h2>Connected</h2>
       <p>This extension is connected to <a :href="client.webUrl()" target="_blank" rel="noopener">{{ client.server }}</a>.</p>
+      <p class="muted small">Your app password is stored locally in this browser profile. On a shared computer, disconnect when you are done.</p>
       <button class="btn danger" :disabled="busy" @click="disconnect">Disconnect</button>
     </template>
 

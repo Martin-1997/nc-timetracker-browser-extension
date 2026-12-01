@@ -23,6 +23,13 @@ Download the zip for your browser from the [latest release](../../releases/lates
 
 After installation the setup page opens: enter your Nextcloud address and log in. The extension asks for access to that one server only.
 
+## Security
+
+- The extension only requests access to the single Nextcloud address you enter (optional host permission), plus `storage` and `alarms`. It has no content scripts.
+- Only **HTTPS** servers are accepted (plain `http` only for `localhost`/`127.0.0.1` during development), so the app password never travels unencrypted.
+- The app password is stored in the browser's local extension storage (`chrome.storage.local`, never synced). This storage is **not encrypted at rest** on every platform: anyone with access to your browser profile could read it. **On shared or untrusted computers, disconnect when you are done** (Manage → Account → Disconnect). This revokes the app password on the server and deletes it locally. You can also revoke it any time in Nextcloud under *Personal settings → Security → Devices & sessions*.
+- If the server can't be reached, the background check backs off exponentially (up to 30 minutes between attempts) and resumes normal polling once a request succeeds.
+
 ## How it works
 
 The extension talks to the TimeTracker app's AJAX endpoints (`/index.php/apps/timetracker/ajax/…`), authenticating with HTTP Basic auth and an app password. The `OCS-APIRequest: true` header and omitted cookies let these requests pass Nextcloud's CSRF protection without a browser session.

@@ -30,6 +30,7 @@ describe('manifest', () => {
     expect(m.permissions).toEqual(['storage', 'alarms'])
     expect(m.host_permissions).toBeUndefined()
     expect(m.optional_host_permissions).toContain('https://*/*')
+    expect(m.optional_host_permissions).not.toContain('http://*/*')
   })
   it('rejects unknown targets', () => {
     expect(() => buildManifest('safari', pkg)).toThrow()

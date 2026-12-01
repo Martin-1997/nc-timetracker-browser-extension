@@ -31,7 +31,7 @@ export function buildManifest(target, pkg) {
     },
     permissions: ['storage', 'alarms'],
     // The Nextcloud address is only known after setup: access to it is requested at runtime.
-    optional_host_permissions: ['https://*/*', 'http://*/*'],
+    optional_host_permissions: ['https://*/*', 'http://localhost/*', 'http://127.0.0.1/*'],
     content_security_policy: {
       extension_pages: "script-src 'self'; object-src 'self'",
     },

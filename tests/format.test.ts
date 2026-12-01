@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { contrastColor, elapsedSince, formatBadge, formatDuration, formatHours, goalStatus, normalizeServerUrl, originPattern } from '../src/shared/format'
+import { retryDelayMinutes, contrastColor, elapsedSince, formatBadge, formatDuration, formatHours, goalStatus, normalizeServerUrl, originPattern } from '../src/shared/format'
 
 describe('normalizeServerUrl', () => {
   it.each([
     ['cloud.example.com', 'https://cloud.example.com'],
     ['https://cloud.example.com/', 'https://cloud.example.com'],
-    ['  http://cloud.example.com:8080  ', 'http://cloud.example.com:8080'],
+    ['  https://cloud.example.com:8443  ', 'https://cloud.example.com:8443'],
+    ['http://localhost:8080/', 'http://localhost:8080'],
+    ['http://127.0.0.1', 'http://127.0.0.1'],
     ['https://example.com/nextcloud/', 'https://example.com/nextcloud'],
     ['https://example.com/nextcloud/index.php/apps/timetracker/', 'https://example.com/nextcloud'],
     ['https://cloud.example.com/apps/files/?dir=/', 'https://cloud.example.com'],
@@ -17,9 +19,15 @@ describe('normalizeServerUrl', () => {
     expect(() => normalizeServerUrl(' ')).toThrow()
     expect(() => normalizeServerUrl('https://exa mple')).toThrow()
   })
+  it('rejects plain HTTP except for loopback addresses', () => {
+    expect(() => normalizeServerUrl('http://cloud.example.com')).toThrow(/HTTPS/)
+    expect(() => normalizeServerUrl('ftp://cloud.example.com')).toThrow(/HTTPS/)
+  })
 })
 
 describe('originPattern', () => {
+  // A pattern without a port matches every port in Chrome and Firefox,
+  // so servers on e.g. :8443 are covered.
   it('builds a host permission pattern without port or path', () => {
     expect(originPattern('https://example.com:8443/nextcloud')).toBe('https://example.com/*')
   })
@@ -78,5 +86,11 @@ describe('contrastColor', () => {
     expect(contrastColor('#0082c9')).toBe('#fff')
     expect(contrastColor(null)).toBe('#000')
     expect(contrastColor('red')).toBe('#000')
+  })
+})
+
+describe('retryDelayMinutes', () => {
+  it('backs off exponentially up to 30 minutes', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 10].map(retryDelayMinutes)).toEqual([0, 1, 2, 4, 8, 16, 30, 30])
   })
 })

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- Only HTTPS Nextcloud servers are accepted (http only for localhost/127.0.0.1); the `http://*/*` optional host permission was removed.
+- Documented how the app password is stored and recommended disconnecting on shared devices.
+
+### Changed
+- Background polling backs off exponentially (up to 30 minutes) after failures.
+- CI runs `npm audit`.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
