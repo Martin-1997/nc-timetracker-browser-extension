@@ -1,0 +1,7 @@
+node_modules/
+dist/
+releases/
+coverage/
+*.log
+.DS_Store
+.web-ext-artifacts/

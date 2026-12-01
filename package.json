@@ -1,0 +1,36 @@
+{
+  "name": "nc-timetracker-browser-extension",
+  "version": "0.1.0",
+  "description": "Browser extension (Firefox & Chrome) for the Nextcloud TimeTracker app",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "npm run build:chrome && npm run build:firefox",
+    "build:chrome": "vue-tsc --noEmit && TARGET=chrome vite build && node scripts/manifest.js chrome",
+    "build:firefox": "vue-tsc --noEmit && TARGET=firefox vite build && node scripts/manifest.js firefox",
+    "package": "npm run build && node scripts/package.js",
+    "typecheck": "vue-tsc --noEmit",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "version": "node scripts/sync-version.js && git add CHANGELOG.md"
+  },
+  "dependencies": {
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/test-utils": "^2.6.0",
+    "archiver": "^8.0.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14",
+    "web-ext": "^10.8.0"
+  }
+}
