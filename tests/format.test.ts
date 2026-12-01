@@ -63,19 +63,33 @@ describe('durations', () => {
 })
 
 describe('goalStatus', () => {
-  it('computes progress', () => {
-    expect(goalStatus({ hours: 10, workedHoursCurrentPeriod: 2.5, debtHours: 3 })).toEqual({ ratio: 0.25, percent: 25, done: false, remaining: 7.5, debt: 3 })
+  it('adds past debt to the target', () => {
+    expect(goalStatus({ hours: 10, workedHoursCurrentPeriod: 2.5, debtHours: 3 })).toEqual({ target: 13, ratio: 2.5 / 13, percent: 19, done: false, remaining: 10.5, debt: 3 })
   })
-  it('caps the bar at 100% but reports the real percentage', () => {
-    const s = goalStatus({ hours: 4, workedHoursCurrentPeriod: 6, debtHours: -2 })
-    expect(s.ratio).toBe(1)
-    expect(s.percent).toBe(150)
+  it('is not reached when only the base goal is met but debt remains', () => {
+    const s = goalStatus({ hours: 10, workedHoursCurrentPeriod: 10, debtHours: 5 })
+    expect(s.done).toBe(false)
+    expect(s.remaining).toBe(5)
+    expect(s.percent).toBe(67)
+  })
+  it('subtracts a past surplus from the target', () => {
+    const s = goalStatus({ hours: 10, workedHoursCurrentPeriod: 6, debtHours: -4 })
+    expect(s.target).toBe(6)
     expect(s.done).toBe(true)
     expect(s.remaining).toBe(0)
-    expect(s.debt).toBe(-2)
+    expect(s.percent).toBe(100)
   })
-  it('handles a zero target', () => {
-    expect(goalStatus({ hours: 0, workedHoursCurrentPeriod: 1, debtHours: 0 })).toMatchObject({ ratio: 0, percent: 0, done: false })
+  it('caps the bar at 100% but reports the real percentage', () => {
+    const s = goalStatus({ hours: 4, workedHoursCurrentPeriod: 6, debtHours: 0 })
+    expect(s.ratio).toBe(1)
+    expect(s.percent).toBe(150)
+  })
+  it('treats a surplus that covers the whole period as reached', () => {
+    expect(goalStatus({ hours: 4, workedHoursCurrentPeriod: 0, debtHours: -10 })).toMatchObject({ target: 0, ratio: 1, done: true, remaining: 0 })
+  })
+  it('matches the server\'s totalRemainingHours', () => {
+    const goal = { hours: 8, workedHoursCurrentPeriod: 3.25, debtHours: 6.5 }
+    expect(goalStatus(goal).remaining).toBe(8 + 6.5 - 3.25)
   })
 })
 

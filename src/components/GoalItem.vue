@@ -30,12 +30,12 @@ const period = computed(() => (props.goal.interval === 'Monthly' ? 'this month' 
         <div :style="{ width: `${status.ratio * 100}%` }" />
       </div>
       <div class="row small details">
-        <span class="grow">{{ formatHours(goal.workedHoursCurrentPeriod) }} of {{ goal.hours }}h {{ period }} · <b>{{ status.percent }}%</b></span>
+        <span class="grow">{{ formatHours(goal.workedHoursCurrentPeriod) }} of {{ formatHours(status.target) }} {{ period }} · <b>{{ status.percent }}%</b></span>
         <span v-if="status.done" class="ok">✓ reached</span>
         <span v-else class="muted">{{ formatHours(status.remaining) }} left</span>
       </div>
-      <div v-if="status.debt > 0" class="small debt">Behind by {{ formatHours(status.debt) }} from previous periods</div>
-      <div v-else-if="status.debt < 0" class="small ahead">Ahead by {{ formatHours(-status.debt) }} from previous periods</div>
+      <div v-if="status.debt > 0" class="small debt">Includes {{ formatHours(status.debt) }} past debt ({{ goal.hours }}h goal + {{ formatHours(status.debt) }})</div>
+      <div v-else-if="status.debt < 0" class="small ahead">Reduced by {{ formatHours(-status.debt) }} surplus from previous periods ({{ goal.hours }}h goal)</div>
     </template>
   </div>
 </template>

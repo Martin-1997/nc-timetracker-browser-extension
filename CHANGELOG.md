@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Goals now count past debt: the target, progress, percentage and remaining time of the current period include hours missing from previous periods (and are reduced by a surplus).
+
 ### Security
 - Only HTTPS Nextcloud servers are accepted (http only for localhost/127.0.0.1); the `http://*/*` optional host permission was removed.
 - Documented how the app password is stored and recommended disconnecting on shared devices.

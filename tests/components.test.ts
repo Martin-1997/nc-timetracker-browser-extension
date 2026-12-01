@@ -14,17 +14,17 @@ describe('GoalItem', () => {
   it('shows progress, remaining time and debt', () => {
     const w = mount(GoalItem, { props: { goal } })
     expect(w.text()).toContain('Website')
-    expect(w.text()).toContain('4h of 10h this week')
-    expect(w.text()).toContain('40%')
-    expect(w.text()).toContain('6h left')
-    expect(w.text()).toContain('Behind by 2h')
-    expect(w.get('[role=progressbar]').attributes('aria-valuenow')).toBe('40')
+    expect(w.text()).toContain('4h of 12h this week')
+    expect(w.text()).toContain('33%')
+    expect(w.text()).toContain('8h left')
+    expect(w.text()).toContain('Includes 2h past debt')
+    expect(w.get('[role=progressbar]').attributes('aria-valuenow')).toBe('33')
   })
   it('marks reached goals', () => {
     const w = mount(GoalItem, { props: { goal: { ...goal, interval: 'Monthly', workedHoursCurrentPeriod: 12, debtHours: -3 } } })
     expect(w.text()).toContain('this month')
     expect(w.text()).toContain('reached')
-    expect(w.text()).toContain('Ahead by 3h')
+    expect(w.text()).toContain('Reduced by 3h surplus')
     expect(w.find('.progress.done').exists()).toBe(true)
   })
   it('explains invalid goals', () => {

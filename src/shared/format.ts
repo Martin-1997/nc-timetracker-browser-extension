@@ -65,26 +65,37 @@ export function formatHours(hours: number): string {
 }
 
 export interface GoalStatus {
+  /** hours to work this period: the goal plus past debt (minus past surplus), >= 0 */
+  target: number
   /** 0..1 for the progress bar */
   ratio: number
   percent: number
   done: boolean
-  /** hours still missing in the current period (>= 0) */
+  /** hours still missing incl. past debt (>= 0) */
   remaining: number
   /** missing hours from previous periods (negative = surplus) */
   debt: number
 }
 
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+/** Progress of a goal in the current period, counting debt (or surplus) from previous periods. */
 export function goalStatus(goal: { hours: number; workedHoursCurrentPeriod: number; debtHours: number }): GoalStatus {
-  const target = Number(goal.hours) || 0
+  const hours = Number(goal.hours) || 0
   const worked = Number(goal.workedHoursCurrentPeriod) || 0
-  const ratio = target > 0 ? Math.min(1, worked / target) : 0
+  const debt = Number(goal.debtHours) || 0
+  const target = Math.max(0, round2(hours + debt))
+  if (target <= 0) {
+    // a surplus from earlier periods already covers this period
+    return { target: 0, ratio: 1, percent: 100, done: true, remaining: 0, debt }
+  }
   return {
-    ratio,
-    percent: target > 0 ? Math.round((worked / target) * 100) : 0,
-    done: target > 0 && worked >= target,
-    remaining: Math.max(0, Math.round((target - worked) * 100) / 100),
-    debt: Number(goal.debtHours) || 0,
+    target,
+    ratio: Math.min(1, worked / target),
+    percent: Math.round((worked / target) * 100),
+    done: worked >= target,
+    remaining: Math.max(0, round2(target - worked)),
+    debt,
   }
 }
 
