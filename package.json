@@ -1,6 +1,6 @@
 {
   "name": "nc-timetracker-browser-extension",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browser extension (Firefox & Chrome) for the Nextcloud TimeTracker app",
   "private": true,
   "type": "module",

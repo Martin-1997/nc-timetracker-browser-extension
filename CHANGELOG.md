@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
 ### Fixed
 - Goals now count past debt: the target, progress, percentage and remaining time of the current period include hours missing from previous periods (and are reduced by a surplus).
 
