@@ -18,7 +18,7 @@
     "version": "node scripts/sync-version.js && git add CHANGELOG.md"
   },
   "dependencies": {
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",
